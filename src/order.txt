@@ -137,4 +137,7 @@ game/127-a-clear-view.js
 game/128-the-last-area.js
 game/129-surprises.js
 game/130-easier-to-read.js
+game/131-draw-a-move.js
+game/132-powers-you-pick.js
+game/199-the-loop.js
 page/09-end.html

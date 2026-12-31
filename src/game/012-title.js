@@ -33,7 +33,7 @@ function cover(){
  for(let c of world.cast){let r=min(1.2,c.m.wide*.36+.1);c.sh=shadow(sc,r,.62);c.sh.position.set(c.x,.014+.004*c.n,c.z)}
  world.hx=hx;world.t0=clock;world.arcs=[];
  ui.innerHTML=`<div class="veilT"></div><div class="tools pass">${ic('sound',cfg().sound?'sound':'mute','Sound','tool')}${ic('expand','expand','Fullscreen','tool')}${ic('settings','gear','Settings','tool')}</div>
- <div class="lockup ${first&&trip?.boot?'booted':''}">${logoMark()}${titleMenu()}</div><div class="verT">048</div>`;
+ <div class="lockup ${first&&trip?.boot?'booted':''}">${logoMark()}${titleMenu()}</div><div class="verT">049</div>`;
  titleFrame(0)}
 
 /* first visit: blank paper, one line, and the page parts along it */

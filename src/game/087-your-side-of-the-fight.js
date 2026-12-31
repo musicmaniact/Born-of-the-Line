@@ -28,7 +28,7 @@ function airRun(dt){let r=run,p=r.p;if(r.airGo){let q=r.airGo;q.t-=dt;let k=1-Ma
 /* ---------- every hit passes here ---------- */
 function styleHit(e,d,spell){let r=run;if(r.pal||r.proc||r.sgn||r.fsh||e.prop)return;let a=r.act,heavy=a&&!a.q.A.mp&&a.power>.55||!a&&r.arm&&!spell&&r.power>.55&&r.strike>0,air=(r.p.jy||0)>.2||r.airHit,k=r.dropping?'drop':air?'air'+(r.airN||0):a?a.lunge?'dash':heavy?'heavy':a.q.o:spell?'magic':'arm'+(r.combo||0);
  if(e.jug){let j=e.jug;if(air&&(r.airN||0)>=3){j.slam=1;j.v=-13;j.hang=0;r.p.jv=-2;r.p.hang=0;r.airN=0;vfStop(.07);r.camShake=max(r.camShake,.22);floatAt(e,'Slam!','#ffe84b',2.6,22)}else if(air){j.v=2.3;j.hang=.3}else launch(e,3.6)}
- else if(heavy){if(launch(e,7))moveDone('launch')}else if(a&&r.combo===2&&a.q.slot==='s'&&liftActs.has(a.q.o)&&r.chain){launch(e,3.2);moveDone('chain')}else if(a&&r.combo===2&&a.q.slot==='s')moveDone('chain');
+ else if(heavy){if(launch(e,7))moveDone('launch')}else if(a&&r.combo===2&&a.q.slot==='s'&&(liftActs.has(a.q.o)||mvLifts(a.q)||mvSlams(a.q))&&r.chain){launch(e,3.2);moveDone('chain')}else if(a&&r.combo===2&&a.q.slot==='s')moveDone('chain');
  let s=r.sty??={v:0,n:0,t:0,L:[],k:0};s.n++;s.t=2.8;let fresh2=!s.L.includes(k);if(fresh2||r.time-(s.kt||-9)>.18){s.kt=r.time;s.L.push(k);if(s.L.length>4)s.L.shift()}s.v=min(6.5,s.v+(fresh2?.62:.13));let q=styleRank(s.v);if(q>s.k){s.k=q;s.up=1;if(q>1)sfx('coin')}s.k=q;s.max=max(s.max||0,s.n);let g=db.log??={};if(s.n>(g.combo||0))g.combo=s.n;
  sgFill(d/(max(r.s.power,6)*(e.boss||e.gk?29:25))*(1+.16*q))}
 const styleNames=['','Sketch','Inked','Colored','Masterpiece'],styleAt=[0,.9,2.2,3.8,5.4],styleRank=v=>{let k=0;while(k<4&&v>=styleAt[k+1])k++;return k};

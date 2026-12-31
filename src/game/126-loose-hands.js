@@ -10,7 +10,7 @@ function easeMove(v,dt){let r=run,m=r.mvE??={x:0,z:0},l=HY(m.x,m.z);
 /* how fast you may walk while the body is busy hitting */
 const actPace=(r,a)=>{let A=a.q.A;if(A.sh==='rush'||A.sh==='leap')return .25;if(A.sh==='breath')return .7;if(A.mp)return .5;return a.power?.45:a.q.slot==='s'?(a.u<.5?.62:.85):.5};
 /* the moment after which a hit has done its work and may be left */
-const actDone=a=>{let A=a.q.A;if(A.sh==='breath')return .78;if(A.hits)return .74;if(A.sh==='rush'||A.sh==='leap')return .86;return .54};
+const actDone=a=>{let A=a.q.A;if(A.sh==='breath')return .78;if(A.hits)return .74;if(A.sh==='rush'||A.sh==='leap')return .86;return a.q.mv?.68:.54};
 function looseHands(dt,v){let r=run,p=r.p,a=r.act;r.atkH=held.attack?(r.atkH||0)+dt:0;if(!((p.jy||0)>.02))r.groundT=r.time;
  if(a&&!a.air&&!r.stun){/* turn with the stick, unless it is already going for somebody */
   if(!v.no&&a.u<.46&&!(a.o?.hp>0)){let w=Math.atan2(v.x,v.z),d=Math.atan2(sin(w-a.yaw),cos(w-a.yaw));a.yaw+=clamp(d,-dt*13,dt*13);p.yaw=a.yaw}

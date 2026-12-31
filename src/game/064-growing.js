@@ -3,7 +3,7 @@
    star, and a star makes one thing you already use stronger. Attacks
    open one at a time, so every new one is an event
    ================================================================ */
-const openAt={h:2,a:3,ink:4,b:6,fly:7,form:8,m:10,form2:22};
+const openAt={h:2,a:1,ink:3,b:5,fly:7,form:8,m:10,form2:22};
 const opens=(h,k)=>!!h&&h.lv>=(openAt[k]||1);
 const openSay={h:['Heavy strike','Hold Heavy, then let go.','bolt'],a:['Power 1','Your first power. It uses the blue bar.','fire'],ink:['Ground ink','Tap the pencil and draw on the ground.','pen'],b:['Power 2','A second power for another part.','star'],fly:['Flight','Jump, then jump again to fly. It needs wings.','wing'],form:['Second form','Change into another body in a fight.','spin'],m:['Special','The biggest attack you have.','spark'],form2:['Third form','One more body to change into.','spin']};
 /* what a star can go into. d = what each star gives, m = what waits on the third, sixth and tenth */
@@ -44,7 +44,7 @@ function levelUp(up){let r=run,h=hero(),p=r.p,k=p.hp/r.s.life,news=Object.keys(o
 function padOpen(fresh1=[]){let r=run,h=r.h,on=(k,v)=>{let b=$('act-'+k);if(b)b.style.display=v?'':'none'};on('charge',opens(h,'h'));on('cast',!!r.pw?.m);on('pa',!!r.pw?.a);on('pb',!!r.pw?.b);let pen=ui.querySelector('[data-do=sketch]');if(pen)pen.style.display=opens(h,'ink')?'':'none';for(let k of fresh1){let b=k==='ink'?pen:$('act-'+({h:'charge',a:'pa',b:'pb',m:'cast'}[k]||''));if(b){b.classList.remove('opened');void b.offsetWidth;b.classList.add('opened')}}}
 /* a level that opens a slot keeps the rest shut */
 function gatePowers(P,h){for(let k of ['h','a','b','m'])if(!opens(h,k))delete P[k];for(let k in P){P[k].slot=k;P[k].rk=rk(h,k);if(k==='s')P[k].cost=round(P[k].cost*.45);if(P[k].mp){P[k].mp=round(P[k].mp*(P[k].rk>=3?.75:1)*(1-min(.5,growth(h).m.cast||0))*(charm(7)?.9:1));if(P[k].rk>=10)P[k].R*=1.3}}return P}
-const rankMul=q=>q?.slot&&'abm'.includes(q.slot)?1+.14*(q.rk||0):1;
+const rankMul=q=>q?.slot&&'abm'.includes(q.slot)?(1+.14*(q.rk||0))*(q.slot==='a'&&(run?.h?.lv||9)<3?.8:1):1;
 const rankSize=q=>q?.slot&&'abm'.includes(q.slot)&&!run?.pal?.66+.075*(q.rk||0):1;
 /* the third hit of a chain, and powers that land twice */
 function rankSwing(a){let r=run,q=a.q,p=r.p,n=rk(r.h,'s');if(r.pal||q.slot!=='s'||n<3)return;if(n<10&&r.combo!==2)return;let R=2.2+.12*n,x=p.x+sin(a.yaw)*.9,z=p.z+cos(a.yaw)*.9;vfRing(x,z,R,{a:'#fff8dc',b:'#ffcf5a'},.4);vfDust(5,x,z,R*.5);sfx('thud');for(let e of [...r.enemies])if(!a.waved?.has(e)&&HY(e.x-x,e.z-z)<R+.3*e.scale)hurtEnemy(e,r.s.power*.4,.2)}

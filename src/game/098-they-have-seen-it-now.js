@@ -136,7 +136,7 @@ function endAction(k){delete held[k];$('act-'+k)?.classList.remove('pressed');if
 function moveInput(){if(run?.scn)return run.scn.mv||{x:0,z:0,no:true};if(run?.team||run?.sgn||run?.fsh||run?.board)return {x:0,z:0,no:true};let x=joy.x+Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft)),z=joy.z+Number(!!(keys.KeyS||keys.ArrowDown))-Number(!!(keys.KeyW||keys.ArrowUp)),l=HY(x,z);return {x:x/max(1,l),z:z/max(1,l),no:l<.07}}
 function beginSwing(power=0){
 if(run.climb)return climbHit(power);if(run.fall)return;
-let r=run,{p,move:f}=r;if(!power&&airStrike(0))return;if(r.cd>0||r.stun||r.dash||r.windup||r.dive||r.act||r.team||r.sgn||r.fsh)return;let own=power?r.pw?.h||(!r.arm&&r.pw?.s):!r.arm&&r.pw?.s,bite=power?null:dashBite();if(own&&p.air<=.4){if(!power){r.combo=bite?2:r.time-r.lastHit<1.5?(r.combo+1)%3:0;r.lastHit=r.time;if(r.chain)own=r.chain[r.combo]}if(usePower(own,power)&&bite){r.act.lunge=1;r.act.lk=1.25;r.act.o=bite;r.act.T*=.86;p.yaw=r.act.yaw=az(p,bite);vfDash(p,p.yaw,.05,1);moveDone('dash')}return}if(p.air>.4&&f.w?.k!=='gun'){if(r.flying)diveNow();return}
+let r=run,{p,move:f}=r;if(!power&&airStrike(0))return;if(r.cd>0||r.stun||r.dash||r.windup||r.dive||r.act||r.team||r.sgn||r.fsh)return;let own=power?r.pw?.h||(!r.arm&&r.pw?.s):!r.arm&&r.pw?.s,bite=power?null:dashBite();if(own&&p.air<=.4){if(!power){r.combo=bite?2:r.lastHit&&r.time-r.lastHit<1.5?(r.combo+1)%3:0;r.lastHit=r.time;if(r.chain)own=r.chain[r.combo]}if(usePower(own,power)&&bite){r.act.lunge=1;r.act.lk=1.25;r.act.o=bite;r.act.T*=.86;p.yaw=r.act.yaw=az(p,bite);vfDash(p,p.yaw,.05,1);moveDone('dash')}return}if(p.air>.4&&f.w?.k!=='gun'){if(r.flying)diveNow();return}
 let cost=round((f.w?.hold?13:f.cost)*(1+power*(charm(4)?.66:.99)));if(p.st<cost){if(power)floatAt(p,'Low stamina','#ffd899',1.74,14);return}
 r.route=null;r.tap=0;r.combo=bite?2:r.time-r.lastHit<1.22?(r.combo+1)%3:0;r.lastHit=r.time;
 r.cd=(f.w?.hold?.8:f.cd)*(1+power*.58);r.windup=r.cd*(power?.2:.28);r.power=power;r.strike=r.cd*.84;r.attacked=r.strike;p.st-=cost;
@@ -305,7 +305,7 @@ let penBtn=ui.querySelector('[data-do=sketch]');if(penBtn)penBtn.classList.toggl
 if(r.sketch){showSketch();$('focusLabel').style.display='block';$('focusLabel').textContent='Draw on the ground · 18 mana';return}
 $('focusLabel').textContent='Focus · tap a target or a destination';
 dryRun(delta);hourRun(delta);r.focus=max(0,r.focus-delta);let dt=delta*(r.focus?.24:r.palOpen?.3:r.slowT>0?.32:1);if(r.slowT>0)r.slowT-=delta;r.time+=dt;VF.dt=dt;wind(r.time,dt);if(r.stage.tomo)tomoTick(dt);
-r.dtNow=dt;inkTick(real0);if(r.foeSlow>0)r.foeSlow-=dt;if(r.born)return bornFrame(dt);boardRun(dt);reactRun(dt);
+r.dtNow=dt;inkTick(real0);if(r.foeSlow>0)r.foeSlow-=dt;if(r.born)return bornFrame(dt);boardRun(dt);tryRun(dt);reactRun(dt);
 if(!r.ending){
 landBefore();propsIn();r.steps=r.steps.filter(v=>{v.t-=dt;if(v.t<=0){v.do();return false}return true});
 powerRun(dt);jumpRun(dt);teamRun(dt);airRun(dt);signRun(dt);finRun(dt);control(dt);stepsRun(dt);if(!r.climb&&!r.fall)flight(dt);if(!r.scn)wildPlayer(dt);landPlayer(dt);propsOut();landFoes(1);foes(dt*foeRate());wildFoes(dt);landFoes(0);giantRun(dt);propsIn();allyRun(dt);bullets(dt*(r.sgn||r.fsh||r.foeSlow>0?foeRate():1));shots(dt);sparksRun(dt);propsOut();landRun(dt);if(!r.scn)wildRun(dt);guardRun(dt);crewRun(dt);duelRun(dt);zoneRun(dt);edgeRun();
@@ -397,7 +397,7 @@ if(t===cv){
 e.preventDefault();if(e.pointerType==='touch'&&penActive)return;
 if(e.pointerType==='pen'){penActive=true;if(gesture||stroke&&pointers.get(stroke.id)?.kind==='touch'){pointers.clear();if(stroke?.snap)restoreEdit(stroke.snap);stroke=null;gesture=null}}
 cv.setPointerCapture(id);pointers.set(id,{x,y,kind:e.pointerType});
-if(ed)studioDown(e);
+if(ed){if(!mvDown(e))studioDown(e)}
 else if(home)pressHome={x,y,yaw:home.yaw};
 else if(run&&touchPlay(e))0;else if(run){routeId=id;if(run.sketch)run.line=[ground(x,y)];else command(x,y)}
 return}
@@ -409,7 +409,7 @@ cv.addEventListener('pointerleave',()=>{hover=null});document.addEventListener('
 let id=e.pointerId;if(paused)return;if(ed&&ed.mode===2&&e.pointerType==='mouse')hover=e.target===cv?[e.clientX,e.clientY]:null;
 if(id===stickId&&run){stickUpdate(e);return}
 if(pointers.has(id))pointers.set(id,{x:e.clientX,y:e.clientY,kind:e.pointerType});
-if(ed&&(pointers.has(id)||e.pointerType==='pen'&&!e.buttons&&e.target===cv))studioMove(e);
+if(ed&&(pointers.has(id)||e.pointerType==='pen'&&!e.buttons&&e.target===cv)){if(!mvMove(e))studioMove(e)}
 if(home&&pressHome&&pointers.has(id))home.yaw=pressHome.yaw+(e.clientX-pressHome.x)*.012;
 if(run?.sketch&&id===routeId){let v=ground(e.clientX,e.clientY);if(run.line.length<256&&dst(run.line.at(-1),v)>.044)run.line.push(v);return}if(run&&id===routeId&&!run.lock&&pointers.has(id))run.route=ground(e.clientX,e.clientY)
 });
@@ -421,7 +421,7 @@ if(id===routeId){if(run?.sketch&&!cancel)finishSketch();routeId=null;}
 if(touches.has(id)){endAction(touches.get(id));touches.delete(id)}
 if(!pointers.has(id))return;
 pointers.delete(id);
-if(ed)studioUp(e,cancel);
+if(ed&&!mvUp(e,cancel))studioUp(e,cancel);
 if(home&&pressHome){if(!cancel&&HY(e.clientX-pressHome.x,e.clientY-pressHome.y)<9)pet();pressHome=null}}
 document.addEventListener('pointerup',e=>pointerEnd(e,false));document.addEventListener('pointercancel',e=>pointerEnd(e,true));
 cv.oncontextmenu=e=>e.preventDefault();cv.addEventListener('wheel',e=>{if(ed&&!paused){e.preventDefault();ed.span=clamp(ed.span*Math.exp(e.deltaY*.001),.18,55);studioCamera()}},{passive:false});

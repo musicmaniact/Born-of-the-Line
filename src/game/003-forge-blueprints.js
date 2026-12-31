@@ -323,7 +323,7 @@ case 'cut':{checkpoint();let ar=pruneBranch(d);for(let p of ar)if(twin(p))detach
 default:return extraStudioAction(a,k)}
 studioUI()}
 function leaveStudio(){if(ed.from==='home'&&hero())sanctuary();else cover()}
-function nameCreation(){if(ed.parts.length&&!db.team.some(q=>q.id===ed.h.id))return bornStart();modal('Name your creation',`<label>Name<input class="wide mt" id="cname" type="text" maxlength="22" value="${esc(ed.h.name)}" placeholder="Puddle"></label><p class="muted">${ed.parts.length} parts · ${(ed.model.mo||prepMotion(ed.model)).legs.length||'No'} legs · ${ed.model.fly} wings</p><div class="stack mt">${btn('commitGo','Save and start the story','compass','main')}${isNew()?'':btn('commit','Save and go home','home')}</div>`,isNew()?'Step 4 of 4 · Your first character':'Name and save')}
+function nameCreation(){if(pkAsk())return;if(ed.parts.length&&!db.team.some(q=>q.id===ed.h.id))return bornStart();modal('Name your creation',`<label>Name<input class="wide mt" id="cname" type="text" maxlength="22" value="${esc(ed.h.name)}" placeholder="Puddle"></label><p class="muted">${ed.parts.length} parts · ${(ed.model.mo||prepMotion(ed.model)).legs.length||'No'} legs · ${ed.model.fly} wings</p><div class="stack mt">${btn('commitGo','Save and start the story','compass','main')}${isNew()?'':btn('commit','Save and go home','home')}</div>`,isNew()?'Step 4 of 4 · Your first character':'Name and save')}
 function commitAs(nm){let h=ed.h;delete thumbs['hero:'+h.id];let index=db.team.findIndex(q=>q.id===h.id);h.name=nm||'Puddle';if(index>=0&&ed.dirty)h.past=[h.parts,...h.past].slice(0,3);h.parts=copy(ed.parts);settleNature(h);h.symmetry={on:ed.mirror,axis:ed.axis,anchor:ed.anchor};pageNew=index<0;if(index<0){if(charm(8))train(h,320);index=db.team.length;db.team.push(h)}else db.team[index]=h;db.active=index;if(!h.parts.some(d=>d.id===h.part))h.part='';if(!available(h,h.discipline))h.discipline=0;save();return h}
 function commit(){let h=commitAs($('cname').value.trim());if(pageNew){pageNew=false;if(newcomer())return startPage()}sanctuary();toast('Welcome home, '+h.name+'!')}
 
@@ -849,7 +849,7 @@ function drawHandles(d,s){
  let h=s.handle;boardTag(h.i===4?round(-h.ang*180/PI)+'°':round(h.sx*100)+'% × '+round(h.sy*100)+'%',box.mid.x,min(...pts.map(p=>p.y))-25)
  }
 }
-function studioFrame(dt){soPops();frontTick();pinTick();if(ed.hub)return;if(isFirst())firstCam(dt);
+function studioFrame(dt){soPops();frontTick();pinTick();mvTick(dt);if(ed.hub)return;if(isFirst())firstCam(dt);
  let e=ed;if(e.needs){e.needs=false;sortParts(e.parts);layout(e.parts);rebuild()}
  camRun(dt);popRun(dt);if(e.mode!==5&&e.mode!==6)idleFace();
  let m=e.model,s=stroke;if(e.refit){e.refit=0;fit()}if(e.show&&!s)e.yaw+=dt*.42;studioCamera();

@@ -5,8 +5,8 @@ function natureOf(parts){let w=Array(8).fill(0);for(let d of parts){if(['Eye','J
   if(s<.24||l>.93||l<.06)w[l<.20?7:l>.74?6:4]+=v*.8;else if(h<14||h>338)w[l>.72?5:0]+=v;else if(h<42)w[s<.62&&l<.5?3:0]+=v;else if(h<68)w[l<.36?3:4]+=v*1.1;else if(h<158)w[5]+=v;else if(h<186)w[2]+=v;else if(h<248)w[1]+=v;else if(h<318)w[7]+=v;else w[5]+=v}
  if(parts.some(d=>thinHorn(d)||['antenna','orb'].includes(d.kit)))w[4]+=.15*w.reduce((a,b)=>a+b,0);return w.indexOf(max(...w))}
 /* a creature that never studied magic takes the element it looks like */
-function settleNature(h){if(!h.magic&&!h.mod&&!h.spell&&(h.an===undefined?!h.aff&&!h.casts:h.aff===h.an)){h.aff=natureOf(h.parts);h.an=h.aff}}
-const plainMagic=h=>!h.magic&&!h.mod&&!h.spell;
+function settleNature(h){if(!h.pe&&!h.magic&&!h.mod&&!h.spell&&(h.an===undefined?!h.aff&&!h.casts:h.aff===h.an)){h.aff=natureOf(h.parts);h.an=h.aff}}
+const plainMagic=h=>!h.pe&&!h.magic&&!h.mod&&!h.spell;
 const eyeEl=a=>[0,4,6,7].includes(a)?a:6;
 function magicFor(m,h,P){if(P.m)return P;let l=likely(m,h.aff).filter(p=>ACTS[p.o].mp&&!Object.values(P).some(q=>q.o===p.o&&q.g.root?.d.id===p.g.root.d.id));let has=new Set(Object.values(P).filter(q=>q.mp).map(q=>q.o)),p=l.find(q=>!has.has(q.o))||l[0];if(p)P.m=actSpec(m,p.g,p.o,p.e??h.aff);return P}
 const powNames={zap:['Fire whip','Water whip','Wind lash','Fault line','Chain lightning','Vine whip','Light thread','Shadow grasp'],bolt:['Fireball','Water shot','Wind blade','Boulder','Ball lightning','Blossom shot','Star shot','Dark orb'],beam:['Flame jet','Water jet','Twister','Stone spikes','Thunder beam','Vine rush','Sun beam','Void beam'],breath:['Fire breath','Spray','Gale','Gravel blast','Static storm','Pollen cloud','Radiance','Ink breath'],burst:['Inferno','Tidal burst','Cyclone','Rock crown','Thunderclap','Full bloom','Sunburst','Black hole']};

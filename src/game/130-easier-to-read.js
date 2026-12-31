@@ -10,12 +10,3 @@ function coverRest(){let e=ed,P=e.parts,v=veiled(P);if(!rootRig(P))return;checkp
 const boneTip=()=>`<p class="easyAsk"><span>${bonesLeft()?'<b>Draw a shape over a bone.</b> Start with the head. It covers the bone and moves with it.':'<b>Every bone is covered.</b> Tap Bring to life when you like it.'}</span></p>${bonesLeft()?btn('coverRest',P0left(),'spark','btn wide mb'):''}`;
 const P0left=()=>ed.parts.some(d=>Array.isArray(d.cv)&&d.cv.length)?'Cover the rest for me':'Cover them all for me';
 const bonesLeft=()=>{let v=veiled(ed.parts);return ed.parts.filter(d=>d.rg&&!v.has(d.id)&&(isFlesh(d)?d.rg.ts===2:d.col==='#e2d5b2')).length};
-function render(now){
-requestAnimationFrame(render);let t0=performance.now();if(trip?.hold){last=now;return idleWork(t0)}if(sgb&&sgb.step===1){last=now;return}if(!trip)padPoll();let dt=clamp((now-last)*.001,0,.076);if(!trip)easeTick(now-last);fpsTick(now-last);if(trip?.still)dt=0;last=now;clock+=dt;tick++;
-if(paused&&tick%5!==0&&!trip)return idleWork(t0);
-safeFrame(()=>{if(mode==='title')titleFrame(dt);else if(ed)studioFrame(dt);else if(home)homeFrame(dt);else if(run)battleFrame(dt);else if(fin)finFrame(dt);
-vfTick(run?VF.dt:paused?0:dt);if(thumbQ.length&&!trip?.still)drawThumbs();paintFrame()});holdPrograms();saveQuiet();lampTick();idleWork(t0)}
-if(quickTrips){window.BOOT?.gone();if(needsLarge)readLarge().then(startTitle);else startTitle()}else boot().catch(e=>{console.error(e);window.BOOT?.say('This page did not open.<br>Your save is safe on this device.<br><button onclick="location.reload()">Try again</button>',1)})
-
-
-})();

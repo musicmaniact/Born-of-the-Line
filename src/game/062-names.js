@@ -177,7 +177,7 @@ function nmMotion(m,add){let by=new Map;for(let n of m.list){let q=n.d.lb&&LBX[n
 function nmLikely(M,put,aff){for(let g of M.groups){let q=g.lb&&LBX[g.lb];if(!q)continue;put(g,q.o,ACTS[q.o]?.mp?8.4:7.4,q.e??aff)}}
 /* ---------- how named things move ---------- */
 function jobSet(m){let l=[];for(let n of m.list){let j=n.d.jb;if(!j||n.d.rg||n.d.vs!=null)continue;let q=Q(...n.d.q),e=extent(n.d.p),N=V(0,0,1).applyQuaternion(q),U=V(0,1,0).applyQuaternion(q),R=V(1,0,0).applyQuaternion(q),c=V(...n.d.pos).sub(V(...n.d.joint));l.push({n,j,N,U,R,L:e.h>=e.w?U:R,len:max(e.w,e.h),rad:min(e.w,e.h)/2||.05,c,round:e.w/e.h>.72&&e.w/e.h<1.38,far:c.length()>.15*max(e.w,e.h),p0:n.piv.position.clone(),i:n.i*1.7})}return l.length?l:null}
-function jobMove(m,t,v=0){let ac=m.act,u=ac?ac.u:0,w=ac?actWind(u):0,h=ac?actHit(u):0;for(let q of m.jobs){let {n,j,N,U,R,L}=q,me=ac&&(ac.ids.includes(n.d.id)||ac.ids.includes(n.gr?.d.id)),H=me?h:0,Wd=me?w:0,A=me?1:0,p=n.piv,rot=(a,x)=>p.quaternion.setFromAxisAngle(a,x),T0=t+q.i;p.position.copy(q.p0);p.scale.set(1,1,1);
+function jobMove(m,t,v=0){let ac=m.act?.ids?.mv?null:m.act,u=ac?ac.u:0,w=ac?actWind(u):0,h=ac?actHit(u):0;for(let q of m.jobs){let {n,j,N,U,R,L}=q,me=ac&&(ac.ids.includes(n.d.id)||ac.ids.includes(n.gr?.d.id)),H=me?h:0,Wd=me?w:0,A=me?1:0,p=n.piv,rot=(a,x)=>p.quaternion.setFromAxisAngle(a,x),T0=t+q.i;p.position.copy(q.p0);p.scale.set(1,1,1);
  switch(j){case 'still':p.quaternion.identity();break;
  case 'spin':q.a=(q.a||0)+clamp(t-(q.t??t),0,.1)*(9+16*A);rot(N,q.a);break;
  case 'rotor':q.a=(q.a||0)+clamp(t-(q.t??t),0,.1)*(10+16*A);rot(L===U?R:U,q.a);break;
