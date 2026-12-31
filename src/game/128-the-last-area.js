@@ -1,0 +1,31 @@
+/* ================================================================
+   047 · THE LAST AREA, FOUR WAYS · it used to be two waves and a captain
+   every single time. Now each region plays it four different ways:
+   waves · hold the ring · break the ink wells · the captain is already here
+   ================================================================ */
+const lastKind=id=>{if(id<2)return 'waves';let i=Math.floor(id/6),j=[0,1,-1,2,3][id%6]??-1;return j<0?'waves':['waves','hold','wells','early'][(j+i)%4]},
+ lastSay={waves:'Two waves, then the one who holds the great seal.',hold:'Stand in the ring and hold it.',wells:'Break the three ink wells. They keep drawing more.',early:'Somebody is already here.'},ringAt={x:0,z:-1.4,R:3.1};
+const lastEase=()=>run.stage.trek?.kind!=='last'?1:run.id<12?.95:run.id<36?.74:.84;
+function lastFoes(){let r=run,k=lastKind(r.id);if(k==='waves'||r.lpDone||r.stage.tomo)return false;if(r.lp)return true;let q=r.lp={k,t:0,p:0,n:0,add:1.2,out:0,w:[]};r.lpOn=1;
+ if(k==='hold'){q.e=ring(ringAt.x,ringAt.z,ringAt.R,'#ffef98',.95,.1,.12);q.f=mesh(sc,new T.CircleGeometry(ringAt.R,48),flat('#ffd04a',.3),ringAt.x,.085,ringAt.z);q.f.rotation.x=-PI/2;q.f.scale.setScalar(.01);r.lpAt=ringAt;lastAdd(2)}
+ if(k==='wells'){for(let [i,[x,z]] of [[-world.w+4.4,1.6],[world.w-4.6,-3.2],[-3.4,-world.l+6.2]].entries()){let s=wellSpot(x,z,q.w),g=grp(sc,s.x,0,s.z);inkWell(g);let hp=r.s.power*(r.id<12?6.5:8),o={prop:1,kind:'well',x:s.x,z:s.z,y:0,hp,max:hp,scale:1.5,g,cd:2.5+i*1.9,wild:wellHit};o.solid=null;r.land.props.push(o);q.w.push(o);vfRing(s.x,s.z,2.6,VE[5],.8)}lastAdd(2)}
+ return true}
+/* open ground: not against a tree, a sign, a crate or another well */
+function wellSpot(x,z,W){let l=run.land,near=[...(l.pz?.items||[]),...l.props,...(l.plan.trees||[]).map(a=>({x:a[0],z:a[1]}))],best=null,bs=-1;for(let k=0;k<70;k++){let a=k*2.4,d=k*.075,s=freeSpot(clamp(x+cos(a)*d,-world.w+1.8,world.w-1.8),clamp(z+sin(a)*d,-world.l+3.6,world.l-3),1.5),m=9;for(let o of near)m=min(m,dst(o,s));for(let o of W)m=min(m,dst(o,s)*.5);if(m>2.7)return s;if(m>bs){bs=m;best=s}}return best}
+/* a pot of living ink */
+function inkWell(g){obj(g,unitCylinder,'#5b4a6e',0,.34,0,.95,.68,.95,true);obj(g,unitCylinder,'#7d6a93',0,.72,0,1.06,.16,1.06,true);let k=obj(g,unitSphere,'#1a1230',0,.80,0,.88,.26,.88);k.name='ink';for(let i=0;i<5;i++){let a=i*TAU/5+.4;obj(g,unitGem,'#8f7ba8',cos(a)*.98,.16,sin(a)*.98,.24,.22,.24,true)}for(let i=0;i<3;i++){let a=i*2.2+.5;obj(g,unitSphere,'#1a1230',cos(a)*.93,.5-.08*i,sin(a)*.93,.13,.3+.08*i,.1)}shadow(g,1.15,.7)}
+function wellHit(o,d,el,dot){let r=run;o.hp-=d*(hardHit(d)&&!dot?1.5:1);o.jig=.25;if(!dot){sfx('glorp',o.x,{v:.8});for(let i=0;i<4;i++)spark(o.x,1,o.z,i%2?'#4a3a78':'#1a1230',2)}if(o.hp>0)return;let q=r.lp;o.hp=0;sfx('ice',o.x);sfx('boom',o.x);r.camShake=max(r.camShake,.3);vfStop(.05);burst(o.x,o.z,'#b49bff',3,.6);vfSparks(40,o.x,1,o.z,7,VE[5],{s:2.4});landWake(o.x,o.z,11);dispose(o.g);r.land.props=r.land.props.filter(e=>e!==o);q.n++;floatAt(o,q.n+' / 3','#ffe792',2.2,24);heal(r.s.life*.08)}
+function lastAdd(n){let r=run,i=r.stage.i,cs=crittersOf(i),C=crewPick(r.id,3,1);for(let j=0;j<n;j++){let q=r.lp,k=q.out++,from=q.w.filter(o=>o.hp>0),src=q.k==='wells'&&from.length?from[k%from.length]:null,a=k*2.4+.6,x=src?src.x+1.7*sin(a):clamp(cos(a)*7.2,-world.w+1.5,world.w-1.5),z=src?src.z+1.7*cos(a):clamp(-2+sin(a)*6,-world.l+2,world.l-2),s=freeSpot(x,z,.7),o=spawn(s.x,s.z,(k+i)%5,false,false,k%4===3&&C[0]?C[0]:k%3===2?'':cs[k%2]);o.alert=true;o.hp=o.max=round(o.max*.8);if(k>1)o.atk=max(1,round(o.atk*lastEase()));o.set=1;bornUp(o,.1*j);if(src){sfx('glorp',src.x);vfRing(src.x,src.z,1.8,VE[5],.5);src.jig=.5}}}
+function lastRun(dt){let r=run,q=r.lp;if(!q||!r.lpOn||r.ending||r.scn)return;q.t+=dt;let p=r.p,n=r.enemies.filter(e=>!e.prop&&e.hp>0).length,cap=r.id<9?3:r.id<30?4:5,again=1+.25*min(3,r.trek?.again||0);q.add-=dt;
+ if(q.k==='early'){if(q.t>.7)lastCap();return}
+ if(q.k==='hold'){let on=dst(p,ringAt)<ringAt.R&&(p.base||0)<.6;if(on)q.p=min(1,q.p+dt/(r.id<9?20:25)*again);q.f.scale.setScalar(max(.01,Math.sqrt(q.p)));q.f.material.opacity=.42+(on?.1+.06*sin(r.time*7):0);q.e.scale.setScalar(1+(on?.012*sin(r.time*7):0));if(on&&Math.floor(q.p*8)>(q.b||0)){q.b=Math.floor(q.p*8);noteUp(q.b);vfRing(0,-1.4,ringAt.R,VE[0],.6)}if(n<cap&&q.add<=0){lastAdd(n<1?2:1);q.add=3.4}if(q.p>=1){vfStar(0,1.4,-1.4,3,VE[0].a,VE[0].b,.4);landWake(0,-1.4,14);lastClear();lastCap()}return}
+ /* wells: they draw a new foe every few seconds, as long as they stand */
+ for(let o of q.w)if(o.hp>0){o.jig=max(0,(o.jig||0)-dt);let j=o.jig;o.g.scale.set(1+.1*sin(j*50)*j*3,1-.12*sin(j*50)*j*3,1+.1*sin(j*50)*j*3);let k=o.g.children.find(c=>c.name==='ink');if(k)k.position.y=.80+.04*sin(r.time*3+o.x)}
+ let live=q.w.filter(o=>o.hp>0);r.lpAt=closest(p,live.map(o=>({x:o.x,z:o.z,hp:1})));if(live.length&&n<cap-1&&q.add<=0){lastAdd(1);q.add=(3.6+1.6*(3-live.length))*again}if(!live.length&&n<1)lastCap()}
+/* what is left of the crowd is swept away by the ring */
+function lastClear(){let r=run;for(let e of [...r.enemies])if(!e.prop&&e.hp>0)hurtEnemy(e,e.hp*9,.5,false,true,true);r.camShake=max(r.camShake,.35);sfx('whump')}
+function lastCap(){let r=run,q=r.lp;r.lpOn=0;r.lpDone=1;r.lpAt=null;for(let m of [q.e,q.f])if(m){dispose(m);m.removeFromParent()}r.wave=3;if(q.k!=='early')heal(r.s.life*.2);raiseRival();if(q.k==='early'&&r.guard){let o=r.guard;o.hp=o.max=round(o.max*1.45)}}
+const lastLabel=()=>{let q=run.lp;if(!q||!run.lpOn)return '';return q.k==='hold'?`Hold the ring · ${Math.floor(q.p*100)}%`:q.k==='wells'?`Ink wells ${q.n} / 3`:'Somebody is here'};
+/* a small number in the corner for people who want to know how smooth their phone runs it */
+const fpsV={n:0,s:0,w:0,el:null};
+function fpsTick(ms){let q=fpsV;if(!cfg()?.fps){if(q.el){q.el.remove();q.el=null}return}if(ms<=0||ms>1000||document.hidden)return;q.n++;q.s+=ms;q.w=max(q.w,ms);if(q.s<1000)return;let e=q.el;if(!e?.isConnected){e=q.el=document.createElement('div');e.id='fpsNo';document.body.append(e)}let f=round(1000*q.n/q.s);e.textContent=`${f} fps · slowest ${round(q.w)} ms · detail ${easeSteps.length-easeQ.at}/${easeSteps.length}`;e.className=f<28?'bad':f<45?'mid':'';q.n=q.s=q.w=0}

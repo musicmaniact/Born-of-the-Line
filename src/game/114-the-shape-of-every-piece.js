@@ -1,0 +1,53 @@
+/* ================================================================
+   041 · THE SHAPE OF EVERY PIECE · tap it, pick a form, slide its size
+   ================================================================ */
+paths.sq='M4 5h16v14H4z';paths.rsq='M8 5h8a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4z';paths.cyl='M5 7a7 3 0 1 0 14 0 7 3 0 1 0-14 0M5 7v10a7 3 0 0 0 14 0V7';paths.puff='M12 4c6 0 9 3 9 8s-3 8-9 8-9-3-9-8 3-8 9-8M8 8c1-1 2-1.500 3.500-1.500';
+const soIcon={2:'sq',1:'rsq',3:'cyl',0:'puff'},soOk=d=>d&&!d.rg&&d.vs==null&&d.form<3&&!d.wn,soNow=d=>d.bx?d.bx.s:d.form===1?2:d.form===2?3:0;
+const soSay=d=>{let n=d.bx?.n||'',t=easyNames.find(q=>q[0]===easyOf(d))?.[1]||d.type;return n&&!['Piece','Round top','Main piece'].includes(n)?n:d.type==='Decoration'?n||'Piece':t};
+/* four legs are changed together, unless you want just the one */
+function soGroup(d){let P=ed.parts,key=q=>soSay(q)+q.type+(q.bx?.n||''),l=d.bx?.n?P.filter(q=>soOk(q)&&q.bx?.n&&key(q)===key(d)&&(d.type!=='Decoration'||!['Piece','Round top','Main piece'].includes(d.bx.n)||abs(extent(q.p).w-extent(d.p).w)<extent(d.p).w*.12&&abs(q.dep-d.dep)<d.dep*.15&&abs(q.pos[1]-d.pos[1])<.03)):[d,twin(d)].filter(Boolean);return l.length?l:[d]}
+const soSel=d=>ed.soOne?[d]:soGroup(d);
+function soPane(d,small){if(!soOk(d))return '';let s=soNow(d),g=soGroup(d),K=(ed.soK??={})[d.id]||[1,1,1,1],edge9=d.bx?.r??.3,S=(k,l,a,b,v)=>`<label class="fs"><span>${l}<i data-so-o="${k}">${round(v*100)}</i></span><input type="range" data-so="${k}" min="${a}" max="${b}" step=".01" value="${v}" aria-label="${l}"></label>`;
+ return `<div class="soBox"><div class="soRow">${solidNames.map(([k,n])=>`<button data-do="soForm:${k}" class="${s===k?'on':''}" aria-pressed="${s===k}">${I(soIcon[k],26)}<b>${n}</b></button>`).join('')}</div>${g.length>1?`<div class="fChips soAll">${btn('soAll',ed.soOne?'Only this one':'All '+g.length+' together',ed.soOne?'':'ok','chip '+(ed.soOne?'':'on'))}</div>`:''}<div class="soSl">${S('g','Size',.4,2.2,K[3])}${S('z','Thick',.2,3,K[2])}${S('x','Wide',.3,2.5,K[0])}${S('y','Tall',.3,2.5,K[1])}${s===1||s===3?S('r','Soft edges',0,1,edge9):''}</div></div>`}
+/* stretch a piece from where it is attached. What sits on it stays on it */
+function soStretch(parts,ids,k,all){let by=new Map(parts.map(d=>[d.id,d])),kids=id=>parts.filter(d=>d.parent===id),face=d=>['Eye','Jaw'].includes(d.type)||d.bx?.n==='Tongue',move=(d,v)=>{for(let f of ['pos','joint'])d[f]=d[f].map((q,i)=>q+v[i]);for(let c of kids(d.id))move(c,v)},one=(d,k)=>{let q=Q(...d.q),A=[...d.joint],loc=v=>{let u=V(...v).sub(V(...A)).applyQuaternion(q.clone().invert());u.set(u.x*k[0],u.y*k[1],u.z*k[2]);return u.applyQuaternion(q).add(V(...A)).toArray()},ch=kids(d.id).map(c=>[c,loc(c.joint)]);d.p=d.p.map(([x,y])=>[x*k[0],y*k[1]]);if(d.mods)for(let m of d.mods)m.p=m.p.map(([x,y])=>[x*k[0],y*k[1]]);d.dep=clamp(d.dep*k[2],.002,9);d.pos=loc(d.pos);for(let [c,j] of ch){move(c,j.map((v,i)=>v-c.joint[i]));if(all)one(c,k);else if(face(c))one(c,[k[0],k[1],1])}};
+ let set=new Set(ids),top=ids.filter(i=>{let d=by.get(by.get(i)?.parent);while(d){if(set.has(d.id)&&all)return false;d=by.get(d.parent)}return true});for(let i of top)one(by.get(i),k)}
+function soSlide(k,v,done){let e=ed,d=selected();if(!soOk(d))return;let L=soSel(d);if(!e.soBase){checkpoint();e.soBase=copy(e.parts);e.soAt=copy(e.soK?.[d.id]||[1,1,1,1])}let o=document.querySelector(`[data-so-o="${k}"]`);if(o)o.textContent=round(v*100);
+ if(k==='r'){for(let q of L){let t=atPart(q.id);t.bx??={s:1,r:.3};t.bx.r=v}}
+ else{let i={x:0,y:1,z:2,g:3}[k],f=v/(e.soAt[i]||1),m=i===3?[f,f,f]:[0,1,2].map(j=>j===i?f:1),now=copy(e.soAt);now[i]=v;let P=copy(e.soBase);soStretch(P,L.map(q=>q.id),m,i===3);e.parts=P;for(let q of L)(e.soK??={})[q.id]=now}
+ if(done){e.soBase=null;rebuild();if(pw?.solid)pw.made=e.parts;else studioUI();return}
+ if(!e.soWait){e.soWait=1;requestAnimationFrame(()=>{e.soWait=0;if(ed===e)rebuild()})}}
+document.addEventListener('input',ev=>{let k=ev.target.dataset?.so;if(k&&ed)soSlide(k,+ev.target.value,false)});document.addEventListener('change',ev=>{let k=ev.target.dataset?.so;if(k&&ed)soSlide(k,+ev.target.value,true)});
+function soAct(a,k){let e=ed,p=pw;if(!e||!a.startsWith('so'))return false;let d=selected(),back=()=>{rebuild();if(p?.solid){p.made=e.parts;soUI()}else studioUI()};
+ switch(a){
+ case 'soForm':if(!soOk(d))return true;checkpoint();for(let q of soSel(d)){let s=+k;q.bx={...(q.bx||{r:.3}),s};if(q.form)q.form=0;if((s===1||s===3)&&!(q.bx.r>.08))q.bx.r=s===1?.35:.12;if(!s&&!q.bx.v&&!q.bx.z&&!q.bx.n)delete q.bx}sfx('click');back();return true;
+ case 'soAll':e.soOne=!e.soOne;back();return true;
+ case 'soPick':e.sel=k;e.soRole=0;sfx('click');soUI();soBlink(k);return true;
+ case 'soRole':e.soRole=!e.soRole;soUI();return true;
+ case 'soIs':{checkpoint();for(let q of soSel(d)){easyMake(q,k);delete q.at;if(q.bx)q.bx.n=easyNames.find(z=>z[0]===k)?.[1]||'Piece'}if(!e.parts.some(q=>q.type==='Body'))e.parts[0].type='Body';e.soRole=0;back();return true}
+ case 'soFlip':p.turn=!p.turn;soMake();return true;
+ case 'soWho':{let S=p.S;readKeep();pwClose();e.parts=copy(p.base);rebuild();studioUI();e.hub=p.hub;S.kind='body';bodyStart(S);return true}
+ case 'soGo':p.go=!p.go;e.anim=p.go?1:0;soUI();return true}
+ return false}
+/* the piece you tapped jumps a little, so you see which one it is */
+function soBlink(id){let d=atPart(id);if(!d||!ed.model)return;for(let q of soSel(d)){let n=ed.model.nodes[q.id];if(n?.a){n.a.userData.pop=performance.now()}}ed.pops=performance.now()}
+function soPops(){let e=ed;if(!e?.pops||!e.model)return;let t=(performance.now()-e.pops)/420,on=t<1;for(let n of e.model.list)if(n.a.userData.pop===undefined)continue;else{let s=on?1+.16*sin(PI*min(1,t)):1;n.a.scale.set((n.d.flip?-1:1)*s,s,s);if(!on)delete n.a.userData.pop}if(!on)e.pops=0}
+function soUI(){let p=pw,e=ed,u=$('pwU');if(!p||!u)return;let h='',title='Your character',old=u.querySelector('.soChips')?.scrollLeft||0;
+ if(p.busy)h=`<div class="pwBusy"><i></i>${p.busy}</div>`;
+ else if(p.gd){title='Trace it with me';h=gdUI()}
+ else{let d=selected(),seen=new Set,L=[];for(let q of e.parts){if(!soOk(q)||seen.has(q.id))continue;let g=soGroup(q);g.forEach(z=>seen.add(z.id));L.push({id:q.id,n:soSay(q),c:g.length,on:g.some(z=>z.id===e.sel),w:{Head:0,Body:1,Leg:2,Horn:3}[q.type]??(q.type==='Decoration'&&['Piece','Round top','Main piece'].includes(q.bx?.n)?9:5)})}L.sort((a,b)=>a.w-b.w);
+  h=`${btn('gdOpen','Trace it with me, part by part','pen','wide gdBtn')}<p class="soLead">Tap a piece, then shape it.</p><div class="fChips soChips">${L.map(q=>btn('soPick:'+q.id,esc(q.n)+(q.c>1?' ×'+q.c:''),'','chip '+(q.on?'on':''))).join('')}</div>${d?`<div class="soWhat"><span>This is: <b>${esc(soSay(d))}</b></span>${btn('soRole',e.soRole?'Close':'Change what it is','','btn plain')}</div>${e.soRole?`<div class="fChips">${easyNames.map(([k,t])=>btn('soIs:'+k,t,'','chip '+(easyOf(d)===k?'on':''))).join('')}</div>`:soPane(d)}`:''}<div class="row pwGo">${btn('soGo',p.go?'Stop':'Watch it run',p.go?'x':'next')}${btn('pwDone','Keep it','ok','main')}</div><div class="plainTwo">${p.S?.side?btn('soFlip','Front and back are swapped','','btn plain'):''}${btn('soWho','It is a person or an animal','','btn plain')}</div>`}
+ u.innerHTML=`<div class="pwTop"><div class="flex">${ic('pwExit','x','Leave the picture','circle light')}<div class="serif grow">${title}</div>${p.busy?'':ic('pwSpin','spin','Turn it around','btn')}</div>${stepBar()}</div><div class="pwPan paper active scroll easyPan soPan alive">${h}</div>`;$('pw').classList.toggle('live',!p.busy&&!p.gd);if(p.gd){pwSizeUp();pwDraw();return}let c=u.querySelector('.soChips');if(c){c.scrollLeft=old;let on=c.querySelector('.on');if(on&&(on.offsetLeft<c.scrollLeft||on.offsetLeft+on.offsetWidth>c.scrollLeft+c.clientWidth))c.scrollLeft=on.offsetLeft-20}if(!p.busy&&!p.framed)pwFrame()}
+async function soMake(){let p=pw,e=ed;p.busy=p.turn?'Turning it around…':'Building it from '+(p.n===1?'your picture':p.n+' pictures')+'…';soUI();await pwWait();await pwWait();if(pw!==p)return;try{let R=p.R??=obRead(p.v);R.tex=null;R.face0=null;R.tex0=null;let l=obBuild(R,{turn:p.turn});sortParts(l);if(!l.length||l.length>MAXP)throw Error('many');for(let d of l)cleanArt(d);validateParts(l);p.made=l;e.parts=l;e.soK={};e.sel=(l.find(d=>d.type==='Head')||l[0]).id;e.mode=5;e.anim=p.go?1:0;e.pitch=.22;e.yaw=.62;await Promise.all([...new Set(l.map(d=>d.img).filter(Boolean))].map(u=>picOf(u).decode().catch(()=>0)));if(pw!==p)return;p.busy='';p.step=2;p.geo=gdGeo(R,l);rebuild();studioUI();soUI();pwFrame()}
+ catch(err){console.warn('object',err);if(pw!==p)return;readKeep();pwClose();e.parts=copy(p.base);e.hub=p.hub;rebuild();studioUI();toast('I could not split this one into pieces, so you can name them yourself.',3200);pictureStart(p.S.front,{obj:1})}}
+/* start: every picture that was given is cut out and used */
+async function objStart(S,v=null){let e=ed;if(!e)return;let hub=v?.hub??e.hub;e.hub=0;close(true);let n=['front','side','back','top','bottom'].filter(k=>S[k]).length;pw={solid:1,S,n,src:canvas(8,8),w:8,h:8,m:null,step:1,tool:'solid',P:[],hist:[],view:{x:0,y:0,z:1},o:{},hub,add:false,base:copy(e.parts),busy:'Cutting out '+(n===1?'your picture':n+' pictures')+'…',found:true,tok:Math.random(),go:1,v:v?.cut||null};let p=pw;pwOpen();soUI();
+ if(!p.v){p.v={};for(let [k,t] of [['front','front'],['side','side'],['back','back'],['top','view from above'],['bottom','view from below']]){if(!S[k])continue;p.busy='Cutting out the '+t+'…';soUI();await pwWait();await pwWait();if(pw!==p)return;try{p.v[k]=auxCut(S[k])}catch(q){p.v[k]=null}if(!p.v[k]){delete p.v[k];if(k!=='front')toast('I could not cut out the '+t+'.',2600)}}}
+ if(!p.v.front){readKeep();pwClose();e.hub=hub;studioUI();toast('I could not find the object in the front picture.',3000);return}await soMake()}
+/* a thing with straight sides and flat steps is an object, not a person */
+function obIsObject(v){if(!v.front||!(v.side||v.back||v.top||v.bottom))return null;try{let R=obRead(v),l=R.like;R.score=l.v+min(4,l.steps)*.03;return R}catch(e){return null}}
+const obBar=.84;
+/* a tap on the character itself picks the piece under the finger */
+let soTap=null;document.addEventListener('pointerdown',e=>{soTap=pw?.solid&&!pw.busy&&e.target===cv&&!soTap?{id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()}:null},true);
+document.addEventListener('pointerup',e=>{let s=soTap;soTap=null;if(!s||s.id!==e.pointerId||!pw?.solid||pw.busy||HY(e.clientX-s.x,e.clientY-s.y)>12||performance.now()-s.t>450)return;let h=surfaceRef(e.clientX,e.clientY),d=h&&atPart(h.id);if(!d)return;ed.sel=d.id;ed.soRole=0;sfx('click');soUI();soBlink(d.id)},true);
+
