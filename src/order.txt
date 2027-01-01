@@ -139,5 +139,7 @@ game/129-surprises.js
 game/130-easier-to-read.js
 game/131-draw-a-move.js
 game/132-powers-you-pick.js
+game/133-the-pose-board.js
+game/134-always-saved.js
 game/199-the-loop.js
 page/09-end.html

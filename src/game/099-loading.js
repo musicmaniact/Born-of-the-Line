@@ -95,7 +95,7 @@ async function seen(n=3,ms=700){let f=tick,t=performance.now();while(tick<f+n&&(
 async function boot(){let B=window.BOOT;if(quickTrips||!B){B?.gone();return startTitle()}
  let t0=performance.now(),k=1;try{k=clamp((+localStorage.getItem('BornOfTheLineBoot')||1500)/1500,.35,6)}catch(e){}
  await beat();B.to(.34,520*k);let saved=needsLarge?readLarge():null;keptOpen();await beat();
- if(!init())return;await saved;mendSave();fillSettings();healTeam();holdOn();if(preventOverwrite)localFailure();
+ if(!init())return;await saved;await readKept();mendSave();fillSettings();healTeam();holdOn();if(preventOverwrite)localFailure();
  let h=hero(),pal=h&&buddyOf(),cast=[h,pal].filter(Boolean);B.to(.52,600*k);let pics=picsIn(cast.flatMap(q=>picsOf(q.parts)));await keptRead(cast.flatMap(q=>hullKeys(q.parts)));await beat();
  noiseSheet();await beat();await pics;B.to(.82,900*k);await beat();
  trip={hold:1,o:{},boot:1};cover();requestAnimationFrame(render);await beat();B.to(.93,1500*k);await beat();await beat();let t1=performance.now();await warmed();trip.hold=0;trip.still=1;

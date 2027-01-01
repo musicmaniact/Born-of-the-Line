@@ -19,10 +19,10 @@ function logoMark(){
  <path class="nib" d="M578 366 L586 381 L601 386 L586 391 L578 406 L570 391 L555 386 L570 381Z"/></svg>`}
 
 function titleMenu(){
- let h=hero(),next=h&&getStage(nextStage()),all=h&&db.done.length>=60,row=(a,t,i)=>btn(a,`<span>${t}</span>`,i,'tm');
+ let h=hero(),dr=!h&&drafts[0],next=h&&getStage(nextStage()),all=h&&db.done.length>=60,row=(a,t,i)=>btn(a,`<span>${t}</span>`,i,'tm');
  return `<nav class="menuT" aria-label="Main menu">
- <button class="main go" data-do="begin">${I('compass',26)}<span><b>${h?'Continue':skAsk?'Make your character':'New adventure'}</b><small>${h?esc(h.name)+' · Level '+h.lv+' · '+(all?'All islands restored':esc(next.title)):skAsk?'Your story starts here':'Bring a drawing to life'}</small></span></button>
- <div class="tms" style="grid-template-columns:repeat(${h||!skAsk?3:2},1fr)">${!h&&skAsk?'':row('maker','Build','pen')}${h?row('arena','The Ring','sword')+row('team','Characters','heart'):(db.bin?.length?row('binBack:'+db.bin[0].id,'Bring back '+esc(db.bin[0].name),'undo'):'')+row('import','Load save','bag')+row('importMenu','Add a card','file')}</div></nav>`}
+ <button class="main go" data-do="${dr?'draftGo:'+dr.id:'begin'}">${I('compass',26)}<span><b>${h?'Continue':dr?'Finish your character':skAsk?'Make your character':'New adventure'}</b><small>${h?esc(h.name)+' · Level '+h.lv+' · '+(all?'All islands restored':esc(next.title)):dr?'It is just how you left it':skAsk?'Use your pictures or draw':'Bring a drawing to life'}</small></span></button>
+ <div class="tms" style="grid-template-columns:repeat(${h||!skAsk?3:dr?2:1},1fr)">${!h&&skAsk?'':row('maker','Build','pen')}${h?row('arena','The Ring','sword')+row('team','Characters','heart'):(db.bin?.length?row('binBack:'+db.bin[0].id,'Bring back '+esc(db.bin[0].name),'undo'):'')+(dr?row('begin','Start another','add'):'')+btn('import',`<span>I have a saved game</span>`,'bag','tm wide')}</div></nav>`}
 
 function cover(){
  scene('title');let first=!opened;opened=true;field(getStage(0),true);hourSet(3);let hx=1.95;cam.fov=30;cam.near=.3;cam.far=240;
@@ -33,7 +33,7 @@ function cover(){
  for(let c of world.cast){let r=min(1.2,c.m.wide*.36+.1);c.sh=shadow(sc,r,.62);c.sh.position.set(c.x,.014+.004*c.n,c.z)}
  world.hx=hx;world.t0=clock;world.arcs=[];
  ui.innerHTML=`<div class="veilT"></div><div class="tools pass">${ic('sound',cfg().sound?'sound':'mute','Sound','tool')}${ic('expand','expand','Fullscreen','tool')}${ic('settings','gear','Settings','tool')}</div>
- <div class="lockup ${first&&trip?.boot?'booted':''}">${logoMark()}${titleMenu()}</div><div class="verT">049</div>`;
+ <div class="lockup ${first&&trip?.boot?'booted':''}">${logoMark()}${titleMenu()}</div><div class="verT">050</div>`;
  titleFrame(0)}
 
 /* first visit: blank paper, one line, and the page parts along it */

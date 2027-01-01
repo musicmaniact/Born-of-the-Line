@@ -294,8 +294,8 @@ modal(attach?'Attach to…':'Parts',`<div class="stack">${attach?btn('parent:roo
 function studioAction(a,k){
 if(isFirst()&&firstAction(a,k))return;if(!ed.lesson&&artAct(a,k))return;if(!ed.lesson&&soulAct(a,k))return;let e=ed,d=selected(),n=e.parts.length;
 switch(a){
-case 'exitStudio':if(e.lesson)return endLesson(false);if(e.dirty)return promptYes('Leave the studio?','Your saved version will stay safe. Discard these unsaved changes?','leave','Discard');return leaveStudio();
-case 'leave':return leaveStudio();
+case 'exitStudio':if(e.lesson)return endLesson(false);return studioLeave();
+case 'leave':if(ed?.h)draftDrop(ed.h.id);return leaveStudio();
 case 'fGuide':return firstDraw();
 case 'finish':return nameCreation();
 case 'commit':return commit();case 'commitGo':commit();if(mode==='home'){if(db.ending)return atlas();return brief(nextStage())}return;
@@ -324,7 +324,7 @@ default:return extraStudioAction(a,k)}
 studioUI()}
 function leaveStudio(){if(ed.from==='home'&&hero())sanctuary();else cover()}
 function nameCreation(){if(pkAsk())return;if(ed.parts.length&&!db.team.some(q=>q.id===ed.h.id))return bornStart();modal('Name your creation',`<label>Name<input class="wide mt" id="cname" type="text" maxlength="22" value="${esc(ed.h.name)}" placeholder="Puddle"></label><p class="muted">${ed.parts.length} parts · ${(ed.model.mo||prepMotion(ed.model)).legs.length||'No'} legs · ${ed.model.fly} wings</p><div class="stack mt">${btn('commitGo','Save and start the story','compass','main')}${isNew()?'':btn('commit','Save and go home','home')}</div>`,isNew()?'Step 4 of 4 · Your first character':'Name and save')}
-function commitAs(nm){let h=ed.h;delete thumbs['hero:'+h.id];let index=db.team.findIndex(q=>q.id===h.id);h.name=nm||'Puddle';if(index>=0&&ed.dirty)h.past=[h.parts,...h.past].slice(0,3);h.parts=copy(ed.parts);settleNature(h);h.symmetry={on:ed.mirror,axis:ed.axis,anchor:ed.anchor};pageNew=index<0;if(index<0){if(charm(8))train(h,320);index=db.team.length;db.team.push(h)}else db.team[index]=h;db.active=index;if(!h.parts.some(d=>d.id===h.part))h.part='';if(!available(h,h.discipline))h.discipline=0;save();return h}
+function commitAs(nm){let h=ed.h;delete thumbs['hero:'+h.id];let index=db.team.findIndex(q=>q.id===h.id);h.name=nm||'Puddle';if(index>=0&&ed.dirty)h.past=[h.parts,...h.past].slice(0,3);h.parts=copy(ed.parts);settleNature(h);h.symmetry={on:ed.mirror,axis:ed.axis,anchor:ed.anchor};pageNew=index<0;if(index<0){if(charm(8))train(h,320);index=db.team.length;db.team.push(h)}else db.team[index]=h;db.active=index;if(!h.parts.some(d=>d.id===h.part))h.part='';if(!available(h,h.discipline))h.discipline=0;save();draftDrop(h.id);posesDone();ed.dirty=false;heldOn=0;holdOn();return h}
 function commit(){let h=commitAs($('cname').value.trim());if(pageNew){pageNew=false;if(newcomer())return startPage()}sanctuary();toast('Welcome home, '+h.name+'!')}
 
 function sweepPoints(points,w){
@@ -594,7 +594,8 @@ function sketchPlan(s,final=false){
  let base=ref?.point||e.target;
  g=planeGuide(spec,base);
  let pair=false,joined=false,ghost=null;
- if(e.mirror&&e.form<4&&pts.length>=2&&!(e.parts.length&&easyOn()&&wantOne(e.want))){
+ if(e.mirror&&e.want==='Head'&&e.parts.length&&easyOn())pts=headHome(pts,g);
+ if(e.mirror&&e.form<4&&pts.length>=2&&!(e.parts.length&&easyOn()&&(wantOne(e.want)||looseFace(e.want,g)))){
  let distances=pts.map(p=>axisDist(p,g)),l=min(...distances),r=max(...distances),mid=(l+r)/2;
  let joins=l<=1&&r>=-1||(!preset&&(q=>abs(distances[0])<q&&abs(distances.at(-1))<q)(min(11,(r-l)*.3)));
  joined=g.len>.9999&&e.pairMode!==1&&(e.pairMode===2||joins||!e.parts.length);if(joined&&overOn()){let q=coverPlan(pts);if(q.length&&q.every(z=>twin(z.host)))joined=false}
@@ -849,7 +850,7 @@ function drawHandles(d,s){
  let h=s.handle;boardTag(h.i===4?round(-h.ang*180/PI)+'°':round(h.sx*100)+'% × '+round(h.sy*100)+'%',box.mid.x,min(...pts.map(p=>p.y))-25)
  }
 }
-function studioFrame(dt){soPops();frontTick();pinTick();mvTick(dt);if(ed.hub)return;if(isFirst())firstCam(dt);
+function studioFrame(dt){soPops();frontTick();pinTick();mvTick(dt);gdTick();draftTick(dt);if(ed.hub)return;if(isFirst())firstCam(dt);
  let e=ed;if(e.needs){e.needs=false;sortParts(e.parts);layout(e.parts);rebuild()}
  camRun(dt);popRun(dt);if(e.mode!==5&&e.mode!==6)idleFace();
  let m=e.model,s=stroke;if(e.refit){e.refit=0;fit()}if(e.show&&!s)e.yaw+=dt*.42;studioCamera();
@@ -1234,7 +1235,7 @@ const facilities=['Orchard','Hearth','Spring','Workshop'],benefits=['extra fruit
 function download(data,name){let url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),8000)}
 let incoming=null;
 function loadJSON(kind){$('importer').value='';$('importer').onchange=async ev=>{try{
-let file=ev.target.files[0];if(!file)return;if(file.size>128000000)throw Error();if(kind==='importC')return await openCard(file);let a=JSON.parse(await file.text());
+let file=ev.target.files[0];if(!file)return;if(file.size>128000000)throw Error();if(kind==='importC'||/png$/i.test(file.type||file.name))return await openCard(file);let a=JSON.parse(await file.text());
 if(a.kind!=='LineJourney'||!a.data||!Array.isArray(a.data.team)||!a.data.team.length||a.data.team.length>24)throw Error();let data=a.data;if(!Number.isInteger(data.active)||!data.team[data.active]||!data.settings)throw Error();
 if(!Array.isArray(data.giants)||!data.giants.every(Number.isInteger))delete data.giants;if(data.ring){try{if(!Number.isInteger(data.ring.tier)||!Number.isInteger(data.ring.best))throw 0;data.ring={tier:data.ring.tier,best:data.ring.best,wins:data.ring.wins|0,rival:null}}catch{delete data.ring}}
 for(let h of data.team){if(!/^[a-z0-9]{1,14}$/.test(h.id))h.id=uid();if(typeof h.arm!=='string')delete h.arm;cleanGrowth(h);validateParts(h.parts);h.past.forEach(validateParts);if(!Array.isArray(h.past)||h.past.length>3)throw Error();if(!Array.isArray(h.stats)||!Array.isArray(h.skills)||h.stats.length!==8||h.skills.length!==20)throw Error();for(let [k,v] of Object.entries(fresh('',[])))if(typeof h[k]!==typeof v)throw Error();if(![h.points,h.lv,h.xp,h.wins,h.energy,h.health,h.hunger,h.bond,h.task,...h.stats,...h.skills].every(Number.isFinite)||!Number.isInteger(h.lv)||h.lv<1||h.lv>100||!Array.isArray(h.path)||!Array.isArray(h.sigil))throw Error();

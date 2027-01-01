@@ -338,7 +338,7 @@ case 'adopt':return tubesTake();
 case 'remix':if(db.team.length>=24)return toast('Sanctuary full.');return studio(fresh(),h?'home':'title');
 case 'new':return newArt();
 case 'home':return sanctuary();
-case 'edit':return studio(h,'home');
+case 'edit':return studio(h,'home');case 'fgNew':return fgNew();
 case 'settings':return settings();
 case 'expand':if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>toast('Use your browser’s fullscreen option.'));else if(document.fullscreenElement)document.exitFullscreen();else toast('Use your browser’s fullscreen option.');return;
 case 'sound':case 'toggle':{let b=k||'sound';c[b]=!c[b];if(b==='warn')readAids();save(true);soundStart();applyVol();if(a==='sound')el.innerHTML=I(c.sound?'sound':'mute');else settings();if(run){document.querySelector('.playFoot').classList.toggle('left',c.left)}return}

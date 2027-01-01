@@ -67,7 +67,7 @@ async function bdLife(){let p=pw,t=p.tok,e=ed;p.busy='Bringing it to life…';bd
 const bdSnap=()=>{let p=pw,R=p.body;p.hist.push({J:copy(R.J),who:copy(R.who),fwd:R.fwd,ink:R.ink&&{f:R.ink.f?.slice(),s:R.ink.s?.slice()},moved:{...R.moved},gear:(R.gear||[]).slice()});if(p.hist.length>40)p.hist.shift()};
 function dotAct(a,k){let e=ed,p=pw;
  if(a==='hvFix'){bodyReopen();return true}
- if(a==='svDrop'){let S=vSlots,k=S.pick;S[k]=null;S.pick=null;if(!S.front){let o=S.back?'back':'side';S.front=S[o];S[o]=null}sfx('click');sheetUI();return}if(a==='svTap'){let S=vSlots,o=S.pick;if(!o){S.pick=k;sheetUI()}else{S.pick=null;if(o!==k)[S[o],S[k]]=[S[k],S[o]];sfx('click');sheetUI()}return true}
+ 
  if(!p?.body)return false;if(p.busy&&a!=='pwExit')return true;let R=p.body;switch(a){
  case 'bdKind':{bdSnap();let w=R.who,f=k==='4'||k==='bird';w.legs=k==='4'?4:k==='0'?0:2;w.flat=k==='0'?w.flat:f;if(k==='4'||k==='bird'){w.has.Tail=true;w.has.Arm=false}else if(k==='2'){w.has.Arm=true;w.has.Tail=false;w.has.Wing=false}let s=R.sheet;hvAgain(R,w);R.sheet=R.keepSheet||s;bdBoard();sfx('click');bdUI();return true}
  case 'bdArmN':{bdSnap();armSet(R,k);bdBoard();sfx('click');bdUI();return true}case 'bdHas':{if(k==='Wing'&&(R.wings||R.noW)){let was=!!R.wings;wingsNo();p.body.noW=was;bdBoard();sfx('click');bdUI();return true}bdSnap();let w=R.who,s=R.sheet;w.has[k]=!w.has[k];if(k==='Ear')R.earSaid=1;if(k==='Arm'&&w.has.Arm)w.has.Wing=false;if(k==='Wing'&&w.has.Wing)w.has.Arm=false;hvAgain(R,w);R.sheet=R.keepSheet||s;if(k==='Tail'&&w.has.Tail&&!R.J.tail)toast('No tail shows in the side view.',2200);bdBoard();sfx('click');bdUI();return true}

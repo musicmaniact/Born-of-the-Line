@@ -41,7 +41,7 @@ function easeTick(ms){let q=easeQ;if(ms>250||document.hidden||q.off||!cfg().qual
  if(q.was){if(a>q.was[1]*.95&&a<42){at=q.was[0];q.off=1}q.was=0}else if(a>23.5&&at<easeSteps.length-1){q.was=[at,a];at+=a>40?3:a>30?2:1;q.up=0;q.f++}else if(a<17.4&&at>0&&q.f<3&&++q.up>9){at--;q.up=0}
  if(at!==q.at){easeSet(at);db.settings.ez=q.at;resize()}}
 function resize(){W=innerWidth;H=innerHeight;if(!easeQ.r0){easeQ.r0=1;let e=db.settings?.ez;if(Number.isInteger(e)&&e>0&&e<easeSteps.length)easeSet(e)}{let q=cfg().quality,d=window.devicePixelRatio||1,lens=q&&easeQ.fx,px=Math.sqrt(W*H),cap=[1.25,2.6,3.5][q],want=min(d,cap,Math.sqrt([900000,2500000,4600000][q])/px)*(q?easeQ.k:1);dpr=lens?min(d,3.5,Math.sqrt([0,4400000,7000000][q])/px):want;easeQ.r=lens?min(1,want/dpr):1}renderer.setPixelRatio(dpr);renderer.setSize(W,H,false);ink.width=round(W*dpr);ink.height=round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(cam){if(cam.isPerspectiveCamera)cam.aspect=W/H;cam.updateProjectionMatrix()}}
-function scene(kind,ortho=false){if(kind!=='battle')tryOn=null;ui.classList.remove('scene');peelOld(kind);clearKeys();for(let q of document.querySelectorAll('.pin9,#trekFade,#mvS'))q.remove();close(true);ui.innerHTML=fx.innerHTML='';ink.style.visibility='hidden';ctx.clearRect(0,0,W,H);$('toast').textContent='';if(sc)dispose(sc);if(ed?.cache){for(let g of ed.cache.values()){g.geo.dispose();g.subs.forEach(z=>z.geo.dispose())}if(ed.weave){ed.weave.g.dispose();for(let g of Object.values(ed.weave.prox))g.dispose()}peel=0}$('refPic')?.remove();ed=run=home=world=fin=null;mode=kind;sc=new T.Scene();cam=ortho?new T.OrthographicCamera(-1,1,1,-1,.05,260):new T.PerspectiveCamera(42,W/H,.05,310);cv.style.background='linear-gradient(#61c6f0,#fff1b4)';cv.style.touchAction='none';document.body.className=kind}
+function scene(kind,ortho=false){if(kind!=='battle')tryOn=null;ui.classList.remove('scene');peelOld(kind);clearKeys();if(ed)draftPut();for(let q of document.querySelectorAll('.pin9,#trekFade,#mvS,#gdS'))q.remove();close(true);ui.innerHTML=fx.innerHTML='';ink.style.visibility='hidden';ctx.clearRect(0,0,W,H);$('toast').textContent='';if(sc)dispose(sc);if(ed?.cache){for(let g of ed.cache.values()){g.geo.dispose();g.subs.forEach(z=>z.geo.dispose())}if(ed.weave){ed.weave.g.dispose();for(let g of Object.values(ed.weave.prox))g.dispose()}peel=0}$('refPic')?.remove();ed=run=home=world=fin=null;mode=kind;sc=new T.Scene();cam=ortho?new T.OrthographicCamera(-1,1,1,-1,.05,260):new T.PerspectiveCamera(42,W/H,.05,310);cv.style.background='linear-gradient(#61c6f0,#fff1b4)';cv.style.touchAction='none';document.body.className=kind}
 function frameCamera(span,c,p){let size=span/2;set(cam,{top:size,bottom:-size,left:-size*W/H,right:size*W/H});cam.position.copy(p);cam.lookAt(c);cam.updateProjectionMatrix();cam.updateMatrixWorld()}
 const ray=new T.Raycaster();
 function cast(x,y){ray.setFromCamera(new T.Vector2(x/W*2-1,1-y/H*2),cam);return ray}
@@ -73,11 +73,11 @@ function localFailure(){savesOK=false;
 if($('safety'))return;
 let b=document.createElement('button');b.textContent=preventOverwrite?'Saved journey unavailable · try reloading':'Storage unavailable · export journey';b.id='safety';b.className='btn smallbtn';b.style.cssText='position:absolute;top:17%;left:50%;transform:translateX(-50%);width:max-content;max-width:95%;background:#ffdc91;color:#432d16;z-index:26';document.body.append(b);b.onclick=()=>{if(hero())download({kind:'LineJourney',data:db},'Born_of_the_Line_Save');else toast('Save a creation before exporting.')}}
 function save(quiet=false){
-if(preventOverwrite){localFailure();return false}if(quiet&&saveLater())return true;saveDue=0;
+if(preventOverwrite){localFailure();return false}if(quiet&&saveLater())return true;saveDue=0;if(otherTab()==='took')return true;stampNow();
 let text=JSON.stringify(db),version=++writing;
 if(!largeMode){
-try{localStorage.setItem(storageKey,text);savesOK=true;$('safety')?.remove();return true}
-catch(e){if(e.name!=='QuotaExceededError'){localFailure();return false}}
+try{localStorage.setItem(storageKey,text);stampPut();lsOK=savesOK=true;$('safety')?.remove();mirrorPut(text);return true}
+catch(e){if(e.name!=='QuotaExceededError'){lsOK=savesOK=false;mirrorPut(text);return true}}
 }
 largeMode=true;
 openVault().then(a=>{
@@ -86,7 +86,8 @@ t.objectStore('saves').put(text,storageKey);
 t.oncomplete=()=>{if(version!==writing)return;try{localStorage.setItem(storageKey,JSON.stringify({large:true}));savesOK=true;$('safety')?.remove()}catch{localFailure()}};
 t.onabort=()=>{if(version===writing)localFailure()}
 }).catch(()=>localFailure());return true}
-function startTitle(){if(init()){mendSave();fillSettings();healTeam();holdOn();cover();requestAnimationFrame(render);if(preventOverwrite)localFailure()}}
+function startTitle(){readKept().then(startTitle9)}
+function startTitle9(){if(init()){mendSave();fillSettings();healTeam();holdOn();cover();requestAnimationFrame(render);if(preventOverwrite)localFailure()}}
 
 
 const roles=['Body','Head','Arm','Leg','Hand','Foot','Wing','Tail','Jaw','Horn','Tentacle','Wheel','Weapon','Shield','Eye','Decoration'];

@@ -3,7 +3,11 @@
    head, hands on arms, feet on legs, a tail on the body. If it was
    drawn a little beside it, it is pulled in until they touch
    ================================================================ */
-const wantOne=k=>k==='Tail'||k==='Weapon',wantSide=k=>k==='Tail'||k==='Wheel';
+const wantOne=k=>['Tail','Weapon','Head','Neck','Body'].includes(k),wantSide=k=>k==='Tail'||k==='Wheel';
+/* a head drawn almost over the middle goes to the middle */
+function headHome(pts,g){let d=pts.map(p=>axisDist(p,g)),l=min(...d),r=max(...d),m=(l+r)/2;return abs(m)<(r-l)*.5?pts.map(p=>[p[0]-m*g.u,p[1]-m*g.v,...p.slice(2)]):pts}
+/* on a head that sits far to one side, the other eye would hang in the air */
+function looseFace(k,g){if(k!=='Eye'&&k!=='Ear'&&k!=='Horn')return false;let d=wantOwners(k)?.[0],o=d&&partHull(d);if(!o||o.length<3)return false;let c=extent(o);return abs(axisDist([c.x,c.y],g))>c.w*.22}
 function wantOwners(k){let H0=hasHull(),P=ed.parts.filter(d=>H0?1:d.vs==null&&!d.hv),ty=(...L)=>P.filter(d=>!d.rg&&d.form<3&&L.includes(d.type)),rg=(...K)=>P.filter(d=>d.rg&&K.includes(d.rg.k)),or=(...L)=>L.find(l=>l.length)||[],body=()=>or(ty('Body'),rg('chest','belly','pelvis')),head=()=>or([...ty('Head'),...rg('head')],body());switch(k){case 'Eye':case 'Jaw':case 'Ear':case 'Horn':case 'Nose':return head();case 'Hand':return or([...ty('Arm'),...rg('forearm')],body());case 'Foot':return or([...ty('Leg'),...rg('shin','shank')],body());case 'Weapon':return or(P.filter(d=>d.type==='Hand'),[...ty('Arm'),...rg('forearm')],body());case 'Wing':{let c=H0?rg('chest','belly'):[];return c.length?c:body()}case 'Tail':{let c=H0?rg('pelvis','belly'):[];return c.length?c:body()}case 'Head':case 'Neck':case 'Arm':case 'Leg':case 'Tentacle':case 'Wheel':return body()}return H0?P.filter(d=>d.rg):null}
 /* the skin of a figure made from pictures, exactly where you touch it */
 function hullHit(x,y){let m=ed.model;if(!m.hull)return null;cast(x,y);m.root.updateMatrixWorld(true);let l=[];try{T.SkinnedMesh.prototype.raycast.call(m.hull,ray,l)}catch(z){}l.sort((a,b)=>a.distance-b.distance);return l[0]||null}
@@ -31,6 +35,7 @@ function camRun(dt){let e=ed;if(e?.homeG&&e.model){e.homeG=0;glide(()=>{if(e.tv)
 function wantLook(k){let e=ed;if(!e.parts.length)return;glide(()=>{let P=e.parts,hd=P.find(d=>d.type==='Head'&&!d.rg)||P.find(d=>d.rg?.k==='head'),near=['Eye','Jaw'].includes(k)?1.75:['Ear','Horn'].includes(k)?2.9:0;
   if(wantSide(k)){if(abs(cos(e.yaw))>.3){e.yaw=-PI/2;e.tv=1}e.pitch=0;e.faceZ=0;fit();e.span*=1.45;studioCamera();return}
   if(e.tv){e.tv=0;e.yaw=0;e.pitch=0;fit();e.span*=1.34;studioCamera()}
+  if(['Leg','Foot'].includes(k)&&!hasHull()&&!hasRig()){e.faceZ=1;fit();e.span*=1.62;e.target.y-=dimensions([P.find(d=>d.type==='Body')||P[0]]).sz.y*.30;studioCamera();return}
   if(!near||!hd&&!P.some(d=>d.type==='Body')){if(e.faceZ){e.faceZ=0;fit();e.span*=1.34;studioCamera()}return}
   if(abs(sin(e.yaw))>.3||cos(e.yaw)<0||abs(e.pitch)>.2){e.yaw=0;e.pitch=0}studioCamera();let b=visibleBounds(),D=dimensions([hd||P[0]]),s=D.sz;e.faceZ=1;e.target=D.center.clone();e.span=max(s.y*H/b.h,max(s.x,s.z)*H/b.w)*near;studioCamera()})}
 /* back to the front when the drawing is done */

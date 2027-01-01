@@ -52,4 +52,4 @@ Commit both `src/` and the new `index.html`. All the pieces share one scope, so 
 
 [three.js](https://threejs.org) r170 (MIT). Fonts: Fraunces and DM Sans (SIL Open Font License 1.1). The license texts are inside the page.
 
-Current version: **049**
+Current version: **050**
